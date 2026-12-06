@@ -1766,16 +1766,15 @@
 
       if (gameState.isMeanRound && gameState.lockedFace !== null && gameState.players[pIdx].diceCount > 1) {
         selectedFace = gameState.lockedFace;
-      } else if (!Number.isFinite(getMinQtyForFace(gameState, selectedFace, pIdx))) {
+      } else {
         selectedFace = bid.face;
       }
 
       let minQty = getMinQtyForFace(gameState, selectedFace, pIdx);
-      if (minQty > maxDice) {
-        // Try finding any face with a valid minQty
+      if (!Number.isFinite(minQty) || minQty > maxDice) {
         for (let f = 1; f <= 6; f++) {
           const mq = getMinQtyForFace(gameState, f, pIdx);
-          if (mq <= maxDice) { selectedFace = f; minQty = mq; break; }
+          if (Number.isFinite(mq) && mq <= maxDice) { selectedFace = f; minQty = mq; break; }
         }
       }
       selectedQty = Math.min(maxDice, Math.max(1, minQty));
@@ -1996,7 +1995,7 @@
         btn.addEventListener('click', () => {
           selectedFace = Number(btn.dataset.face);
           const mq = getMinQtyForFace(gameState, selectedFace, pIdx);
-          if (selectedQty < mq) selectedQty = mq;
+          if (Number.isFinite(mq)) selectedQty = Math.min(maxDice, mq);
           renderBidPicker();
         });
       });
