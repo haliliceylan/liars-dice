@@ -1453,8 +1453,8 @@
     }
 
     async function loadTrystero() {
-      try { return await import('https://esm.run/trystero'); }
-      catch (_) { return await import('https://esm.run/trystero/mqtt'); }
+      try { return await import('https://esm.run/trystero@0.22.0/mqtt'); }
+      catch (_) { return await import('https://esm.run/trystero@0.22.0/nostr'); }
     }
 
     async function connectOnlineRoom(code, name, asHost) {
@@ -1593,7 +1593,7 @@
         }
       } catch (err) {
         console.error(err);
-        statusEl.textContent = 'Could not connect to P2P relays. Check your internet connection.';
+        statusEl.textContent = `Could not connect to P2P relays (${err?.message || 'network error'}). Try again.`;
       } finally {
         document.getElementById('createRoomBtn').disabled = false;
         document.getElementById('joinRoomBtn').disabled = false;
