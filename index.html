@@ -878,7 +878,7 @@
         <label class="toggle-row">
           <div>
             <div style="font-weight:800; font-size:0.92rem;">⚡ Mean Round (Classic Palifico)</div>
-            <div style="font-size:0.8rem; color:var(--text-muted);">First time a player drops to 1 die: no jokers &amp; face value is locked for that round.</div>
+            <div style="font-size:0.8rem; color:var(--text-muted);">First time a player drops to 1 die (with 3+ players left): no jokers &amp; face value is locked for that round.</div>
           </div>
           <input id="optMeanRound" type="checkbox" checked />
         </label>
@@ -1044,7 +1044,7 @@
         <li><strong>Goal:</strong> Be the last player with at least 1 die left. Everyone starts with <strong>5 dice</strong> hidden under their cup.</li>
         <li><strong>Bidding:</strong> Guess how many dice of a face exist across <em>all</em> cups (e.g., <strong>4× [5]</strong>). The next player must either <strong>raise</strong> the bid or call <strong>LIAR!</strong></li>
         <li><strong>Jokers (1s):</strong> In normal rounds, <strong>1s are wild</strong> and count as any face! You can switch to bidding on 1s at <strong>half the quantity (rounded up)</strong>, and switch back from 1s at <strong>2× quantity + 1</strong>.</li>
-        <li><strong>⚡ Mean Round (Classic Palifico):</strong> The first time a player drops to <strong>1 die</strong>, the next round has <strong>NO JOKERS</strong> (1s only count as 1s), and the face value is <strong>locked</strong> to whatever the 1-die player opens with (only other 1-die players may change the face).</li>
+        <li><strong>⚡ Mean Round (Classic Palifico):</strong> The first time a player drops to <strong>1 die</strong> (when 3+ players remain; waived in 1v1), the next round has <strong>NO JOKERS</strong> (1s only count as 1s), and the face value is <strong>locked</strong> to whatever the 1-die player opens with (only other 1-die players may change the face).</li>
         <li><strong>🎯 Exact / Spot On (Optional):</strong> Call <strong>EXACT!</strong> if you think the bid matches the exact count on the table. Right = gain 1 die back (max 5). Wrong = lose 1 die.</li>
       </ul>
       <button id="closeRulesBtn" class="btn btn-primary">Got it!</button>
@@ -1313,9 +1313,10 @@
         starterIdx = state.players[focusIdx].diceCount > 0 ? focusIdx : nextAliveIdx(state, focusIdx);
       }
 
-      // Check Mean Round (Classic Palifico): triggered if loser just dropped to 1 die for the first time
+      // Check Mean Round (Classic Palifico): triggered if loser just dropped to 1 die for the first time (3+ players alive; waived in 1v1)
       let meanRound = false;
-      if (state.options.meanRound && summary && summary.loserIdx !== null) {
+      const aliveCount = state.players.filter((p) => p.diceCount > 0).length;
+      if (state.options.meanRound && aliveCount >= 3 && summary && summary.loserIdx !== null) {
         const lp = state.players[summary.loserIdx];
         if (lp.diceCount === 1 && !lp.usedPalifico) {
           lp.usedPalifico = true;
